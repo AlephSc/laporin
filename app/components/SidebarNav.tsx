@@ -25,9 +25,12 @@ export default function SidebarNav({ role }: { role: Role }) {
   return (
     <nav className="rail-nav" aria-label="Navigasi utama">
       {NAV[role].map((item) => {
-        // /siswa/aspirasi/[id] tetap dianggap bagian dari menu "Ajukan Aspirasi".
-        const active =
-          item.href === `/${role}`
+        const isDashboard = item.href === `/${role}`;
+        const isAspirasiForm = item.href === "/siswa/aspirasi";
+        // Detail /siswa/aspirasi/[id] dibuka dari histori/beranda, bukan form ajukan.
+        const active = isDashboard
+          ? pathname === item.href
+          : isAspirasiForm
             ? pathname === item.href
             : pathname === item.href || pathname.startsWith(`${item.href}/`);
         const Icon = item.icon;

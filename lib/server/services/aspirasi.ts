@@ -172,7 +172,8 @@ export async function listAspirasi(actor: SessionUser, input: unknown): Promise<
 /** Siswa: hanya aspirasi miliknya sendiri. */
 export async function listAspirasiSaya(actor: SessionUser, input: unknown = {}): Promise<AspirasiList> {
   assertActorRole(actor, "siswa");
-  return listInternal(input, actor.nis ?? undefined);
+  if (!actor.nis) throw new AppError(403, "FORBIDDEN", "Akun siswa tidak memiliki NIS.");
+  return listInternal(input, actor.nis);
 }
 
 /** Admin boleh melihat semua; siswa hanya miliknya. */
@@ -312,6 +313,7 @@ async function hitungStatus(where: string, values: unknown[]) {
 
 export async function getProgres(actor: SessionUser) {
   assertActorRole(actor, "siswa");
+  if (!actor.nis) throw new AppError(403, "FORBIDDEN", "Akun siswa tidak memiliki NIS.");
   return hitungStatus("where i.nis = $1", [actor.nis]);
 }
 

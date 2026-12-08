@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, Save } from "lucide-react";
 import Alert from "./Alert";
@@ -35,6 +35,14 @@ export default function StatusForm({
   const [sukses, setSukses] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // Sinkronkan form ketika data aspirasi berubah setelah router.refresh() / navigasi.
+  useEffect(() => {
+    setTarget(next ?? aspirasi.status);
+    setFeedback(aspirasi.feedback ?? "");
+    setSukses("");
+    setError("");
+  }, [aspirasi.id_aspirasi, aspirasi.status, aspirasi.feedback, next]);
+
   async function simpan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -64,12 +72,16 @@ export default function StatusForm({
       if (!response.ok || !body?.aspirasi) {
         throw new Error(body?.error?.message || "Perubahan gagal disimpan.");
       }
+      const saved = body.aspirasi;
       setSukses(
-        target === aspirasi.status
-          ? "Umpan balik tersimpan."
-          : `Status diubah menjadi ${body.aspirasi.status}.`,
+        saved.status === aspirasi.status && (saved.feedback ?? "") === (aspirasi.feedback ?? "")
+          ? "Perubahan tersimpan."
+          : saved.status === aspirasi.status
+            ? "Umpan balik tersimpan."
+            : `Status diubah menjadi ${saved.status}.`,
       );
-      setFeedback(body.aspirasi.feedback ?? "");
+      setFeedback(saved.feedback ?? "");
+      setTarget(saved.status);
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Perubahan gagal disimpan.");
@@ -99,6 +111,7 @@ export default function StatusForm({
               value={target}
               onChange={(event) => setTarget(event.target.value as StatusAspirasi)}
             >
+              <option value={aspirasi.status}>{aspirasi.status} (tetap — simpan umpan balik saja)</option>
               <option value={next}>{next}</option>
             </select>
           ) : (

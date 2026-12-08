@@ -37,7 +37,6 @@ export default function AdminFilters({
           type="date"
           name="dari"
           defaultValue={values.dari ?? ""}
-          max={values.sampai || undefined}
         />
       </div>
       <div className="field">
@@ -48,7 +47,6 @@ export default function AdminFilters({
           type="date"
           name="sampai"
           defaultValue={values.sampai ?? ""}
-          min={values.dari || undefined}
         />
       </div>
       <div className="field">

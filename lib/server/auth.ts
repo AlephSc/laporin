@@ -159,8 +159,12 @@ export async function signIn(role: Role, identifier: string, password: string): 
   if (!/^\d{1,10}$/.test(identifier)) {
     throw new AppError(401, "INVALID_CREDENTIALS", "NIS atau kata sandi salah.");
   }
+  const nis = Number(identifier);
+  if (!Number.isSafeInteger(nis) || nis <= 0 || nis > 2_147_483_647) {
+    throw new AppError(401, "INVALID_CREDENTIALS", "NIS atau kata sandi salah.");
+  }
   const result = await query<SiswaDb>("select nis, nama, kelas, password from siswa where nis = $1 limit 1", [
-    Number(identifier),
+    nis,
   ]);
   const row = result.rows[0];
   if (!row || !verifyPassword(password, row.password)) {

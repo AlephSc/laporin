@@ -64,3 +64,65 @@ Dokumen ini merinci setiap modul aplikasi beserta **Input**, **Proses**, **Outpu
 - **Proses:** Menyediakan adapter pool `pg` (PostgreSQL/Neon) atau `PGlite` (lokal/test), membungkus handler API (`route`), memvalidasi `Origin` & `Sec-Fetch-Site`, memvalidasi tanggal kalender nyata (`dateString`, `monthString`), memetakan error Postgres (`23505`, `23503`, `23514`, `23502`), serta menyisipkan header keamanan (`CSP`, `X-Frame-Options`, `nosniff`, HSTS di produksi).
 - **Output:** `DbQueryResult<T>`, `Response` JSON terstandar, dan string tanggal/persentase terformat `id-ID`.
 - **Daftar Fungsi:** `query`, `withTransaction`, `setDatabaseForTests`, `AppError`, `mapDbError`, `route`, `jsonError`, `assertSameOrigin`, `readJson`, `parseId`, `pageParams`, `parseInput`, `dateString`, `monthString`, `securityHeaders`, `formatDateTime`, `todayJakarta`, `compact`, `firstParam`, `pageNumber`.
+
+---
+
+## 5. Modul Komponen Antarmuka (`app/components`)
+
+Komponen di bawah ini adalah lapisan tampilan di sisi klien. Semuanya tetap memakai API server sebagai sumber kebenaran; data awal dikirim Server Component sebagai prop, lalu aksi memakai `fetch` + `router.refresh()`.
+
+### 5.1 `AppShell`, `SidebarNav`, `RoleGuard`, `LogoutButton`, `PageHeader`, `SummaryCards`
+
+- **Input:** `children`, `session` (`SessionUser`), daftar menu sesuai peran, `title`/`description` halaman, daftar kartu ringkasan.
+- **Proses:** Menyusun kerangka dua kolom (rail navigasi + konten), menandai menu aktif berdasarkan `usePathname()` (halaman detail seperti `/siswa/aspirasi/[id]` tidak menyalakan menu "Ajukan Aspirasi"), menjaga tautan hanya untuk peran yang sah, dan menyediakan tombol keluar dengan `aria-label="Keluar"` serta target sentuh 44 px.
+- **Output:** Kerangka halaman responsif, navigasi per peran, kartu ringkasan, dan aksi logout (POST `/api/auth/logout` lalu `router.replace("/login")`).
+- **Fungsi/komponen:** `AppShell`, `SidebarNav`, `RoleGuard`, `LogoutButton`, `PageHeader`, `SummaryCards`.
+
+### 5.2 `AspirasiForm`
+
+- **Input:** `kategori: KategoriRow[]`; isian `id_kategori`, `lokasi` (maks 50), `ket` (maks 50).
+- **Proses:** Validasi klien (wajib isi, batas 50 karakter dengan penghitung karakter `aria-live`), POST `/api/aspirasi` dengan header `Origin`, menampilkan error dari server, lalu mengosongkan formulir dan menampilkan tautan ke histori saat berhasil.
+- **Output:** `AspirasiRow` baru di layar sukses, pesan `Alert` error/sukses, status `busy` pada tombol kirim.
+- **Fungsi:** `kirim`, `handleLokasi`, `handleKet`.
+
+### 5.3 `AdminFilters`
+
+- **Input:** `values` filter aktif (`dari`, `sampai`, `bulan`, `siswa`, `kategori`, `status`, `limit`), `kategori`, `basePath`.
+- **Proses:** Merender form `method="get"` berisi empat filter wajib (tanggal, bulan, siswa, kategori) plus status; tanpa `min`/`max` statis agar rentang tetap bisa diubah dan validasi diserahkan ke server (tanggal kalender nyata); menyediakan tautan "Bulan ini" dan tombol Reset.
+- **Output:** URL query baru yang diterapkan server, tanpa menyimpan state di klien.
+- **Fungsi:** komponen `AdminFilters`, `FilterValues`.
+
+### 5.4 `StatusForm`
+
+- **Input:** `aspirasi` (`id_aspirasi`, `status`, `feedback`).
+- **Proses:** Menentukan status berikutnya (`Menunggu → Proses → Selesai`) dan menyediakan opsi "tetap status saat ini" untuk menyimpan umpan balik saja; menyinkronkan state lewat `useEffect` bila prop berubah setelah `router.refresh()`; mewajibkan `feedback` saat memilih `Selesai` dan membatasi 255 karakter; PATCH `/api/aspirasi/[id]/status`.
+- **Output:** Status dan umpan balik terbaru di layar, pesan sukses/gagal, state `busy`.
+- **Fungsi:** `simpan`, `NEXT`, `HINT`.
+
+### 5.5 `CrudManager`, `DataTable`, `ModalKonfirmasiHapus`, `Pagination`
+
+- **Input:** `CrudManager`: `endpoint`, `items`, `columns`, `fields`, `idKey`, label aksi, dan teks empty state. `DataTable`: `columns`, `rows`, `getKey`, `caption`, `minWidth`. `ModalKonfirmasiHapus`: `open`, `label`, `busy`, `onCancel`, `onConfirm`. `Pagination`: `page`, `totalPages`, `total`, `limit`, `basePath`, `params`.
+- **Proses:** `CrudManager` membuka modal tambah/ubah, memvalidasi `maxLength`/`required` di klien, mengirim POST/PATCH/DELETE, menutup modal dengan `Escape`, dan memakai `alertdialog` untuk konfirmasi hapus. `DataTable` merender tabel yang bisa digulir horizontal dengan empty state. `Pagination` membangun tautan halaman yang mempertahankan filter.
+- **Output:** Tabel data terbaru, modal form/konfirmasi, tautan halaman, dan pesan hasil aksi.
+- **Fungsi/komponen:** `CrudManager`, `nilaiAwal`, `DataTable`, `ModalKonfirmasiHapus`, `Pagination`, `href`.
+
+### 5.6 `ProgresPanel`, `Alert`, `Badges`
+
+- **Input:** `progres: ProgresAspirasi`; pesan dan varian `Alert`; `status` aspirasi.
+- **Proses:** `ProgresPanel` menghitung persentase per status dan menampilkan `role="progressbar"` dengan label aksesibel; `Badges` memetakan status ke warna/label; `Alert` menampilkan notifikasi dengan `role` yang sesuai.
+- **Output:** Ringkasan progres siswa, badge status, dan pesan notifikasi.
+- **Fungsi/komponen:** `ProgresPanel`, `Alert`, `BadgeStatus`, `ROWS`.
+
+---
+
+## Ringkasan Alur Data
+
+```mermaid
+flowchart LR
+  A[Server Component] -->|props awal| B[Komponen klien]
+  B -->|fetch + Origin| C[API Route]
+  C -->|validasi Zod + otorisasi| D[Service]
+  D -->|SQL berparameter| E[(PostgreSQL/PGlite)]
+  E --> D --> C -->|JSON| B
+  B -->|router.refresh| A
+```

@@ -173,7 +173,7 @@ export default function LoginForm({
           <div className="demo-title">
             <ShieldCheck size={13} aria-hidden="true" /> Akun demo — klik untuk mengisi
           </div>
-          <div className="demo-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+          <div className="demo-grid">
             {demoAccounts.map((item) => (
               <button
                 type="button"
