@@ -11,6 +11,7 @@
 | 5 | `app/components/AdminFilters.tsx` | Atribut `min`/`max` tanggal statis pada form GET memblokir perubahan rentang tanggal di browser | `min`/`max` statis dihapus; validasi rentang (`dari > sampai`) tetap ditegakkan server-side dengan pesan error | Selesai |
 | 6 | `lib/server/request.ts`, `lib/server/auth.ts` | NIS/ID > batas `int4` PostgreSQL (`2147483647`) bisa memicu error PG `22003` → 500 | Ditambah validasi batas `<= 2_147_483_647` pada `parseId` dan validasi NIS login | Selesai |
 | 7 | `lib/server/services/aspirasi.ts`, `app/components/SidebarNav.tsx`, `app/login/LoginForm.tsx`, `app/globals.css` | Guard `actor.nis` belum konsisten; menu "Ajukan Aspirasi" aktif saat membuka detail histori; inline style demo-grid menimpa mobile; style `.textarea[aria-invalid]` belum ada | Guard `!actor.nis` ditambah; highlight sidebar diperbaiki; inline grid demo dihapus; style `textarea[aria-invalid="true"]` ditambah | Selesai |
+| 9 | `lib/server/db/index.ts` | Folder `.data/` belum ada saat aplikasi dijalankan pada salinan fresh sehingga PGlite gagal dengan `ENOENT: mkdir .data/pglite` (login 500) | Folder tujuan PGlite dibuat rekursif sebelum PGlite diinisialisasi | Selesai |
 | 8 | Build produksi lokal | Build Next.js dapat gagal/berat pada mesin dengan RAM terbatas | Build produksi perlu dijalankan di lingkungan dengan RAM memadai (mis. CI/Vercel). Hasil build lokal dicatat apa adanya saat verifikasi. | Diketahui (tergantung lingkungan) |
 
 ## 2. Bukti Pengujian Otomatis & Kualitas Kode
