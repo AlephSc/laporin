@@ -13,6 +13,7 @@
 | 7 | `lib/server/services/aspirasi.ts`, `app/components/SidebarNav.tsx`, `app/login/LoginForm.tsx`, `app/globals.css` | Guard `actor.nis` belum konsisten; menu "Ajukan Aspirasi" aktif saat membuka detail histori; inline style demo-grid menimpa mobile; style `.textarea[aria-invalid]` belum ada | Guard `!actor.nis` ditambah; highlight sidebar diperbaiki; inline grid demo dihapus; style `textarea[aria-invalid="true"]` ditambah | Selesai |
 | 9 | `lib/server/db/index.ts` | Folder `.data/` belum ada saat aplikasi dijalankan pada salinan fresh sehingga PGlite gagal dengan `ENOENT: mkdir .data/pglite` (login 500) | Folder tujuan PGlite dibuat rekursif sebelum PGlite diinisialisasi | Selesai |
 | 8 | Build produksi lokal | Build Next.js dapat gagal/berat pada mesin dengan RAM terbatas | Build produksi perlu dijalankan di lingkungan dengan RAM memadai (mis. CI/Vercel). Hasil build lokal dicatat apa adanya saat verifikasi. | Diketahui (tergantung lingkungan) |
+| 10 | Deploy domain kustom `laporin.leptopia.web.id` | Domain ditambahkan ke project Vercel sebelum CNAME Cloudflare siap, sehingga verifikasi kepemilikan zona lulus (`verified: true`) tetapi penerbitan sertifikat TLS tidak diulang otomatis → HTTPS gagal handshake dan browser menandai "Not secure" | Domain dilepas dan dipasang ulang pada project Vercel (`DELETE` → `POST /v9/projects/:id/domains`), Vercel langsung menerbitkan sertifikat Let's Encrypt; `http://` kini dialihkan **308** ke `https://` |
 
 ## 2. Bukti Pengujian Otomatis & Kualitas Kode
 
