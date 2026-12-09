@@ -51,3 +51,13 @@ npm run start             # jalankan server produksi
 - [Dokumentasi Modul Program](docs/MODUL.md)
 - [Manual Instalasi & Penggunaan](docs/MANUAL.md)
 - [Evaluasi, Debugging & Bukti Pengujian](docs/EVALUASI_DEBUGGING.md)
+
+## Produksi (Vercel + Neon, auto-sync dari GitHub)
+
+| Paket | URL produksi | Cadangan | Project Vercel | Database |
+|---|---|---|---|---|
+| laporin | https://laporin.leptopia.web.id | https://laporin-omega.vercel.app | `laporin` | Neon PostgreSQL |
+
+- Repo: https://github.com/AlephSc/laporin dengan project Vercel terhubung lewat Git integration, sehingga **setiap push ke `main` otomatis build & deploy**.
+- Environment variable produksi: `DATABASE_URL` (Neon) dan `AUTH_SECRET` (minimal 32 karakter).
+- DNS: CNAME `laporin` → `cname.vercel-dns.com` pada zona Cloudflare `leptopia.web.id`.
