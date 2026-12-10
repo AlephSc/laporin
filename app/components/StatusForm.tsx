@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, Save } from "lucide-react";
 import Alert from "./Alert";
@@ -35,13 +35,7 @@ export default function StatusForm({
   const [sukses, setSukses] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // Sinkronkan form ketika data aspirasi berubah setelah router.refresh() / navigasi.
-  useEffect(() => {
-    setTarget(next ?? aspirasi.status);
-    setFeedback(aspirasi.feedback ?? "");
-    setSukses("");
-    setError("");
-  }, [aspirasi.id_aspirasi, aspirasi.status, aspirasi.feedback, next]);
+  // State disegarkan dari server lewat `key` di pemanggil; tanpa efek setState.
 
   async function simpan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

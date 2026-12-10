@@ -6,15 +6,20 @@
 create table if not exists admin (
   id_admin   serial primary key,                 -- id tambahan (gambar tidak punya PK eksplisit)
   username   varchar(50) not null unique,         -- Username
-  password   varchar(100) not null                -- hash scrypt, bukan plaintext
+  password   varchar(100) not null,               -- hash scrypt, bukan plaintext
+  session_version integer not null default 0      -- dinaikkan untuk mencabut sesi
 );
 
 create table if not exists siswa (
   nis        integer primary key,                 -- nis(int,10) / bold pada gambar
   kelas      varchar(10) not null,                -- kelas(varchar,10)
   nama       varchar(50) not null,                -- [Tambahan] kebutuhan histori & login
-  password   varchar(100) not null                -- [Tambahan] login siswa (hash scrypt)
+  password   varchar(100) not null,               -- [Tambahan] login siswa (hash scrypt)
+  session_version integer not null default 0      -- dinaikkan untuk mencabut sesi
 );
+-- Migrasi idempoten untuk database lama.
+alter table admin add column if not exists session_version integer not null default 0;
+alter table siswa add column if not exists session_version integer not null default 0;
 
 create table if not exists kategori (
   id_kategori    serial primary key,              -- Id_kategori(int,5)

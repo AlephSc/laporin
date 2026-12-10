@@ -1,5 +1,8 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import { Public_Sans } from "next/font/google";
+
+const bodyFont = Public_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Laporin | Pengaduan Sarana Sekolah", template: "%s · Laporin" },
@@ -17,7 +20,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="id">
+    <html lang="id" className={bodyFont.variable}>
       <body>{children}</body>
     </html>
   );

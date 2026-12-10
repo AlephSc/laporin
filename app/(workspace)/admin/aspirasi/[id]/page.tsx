@@ -108,7 +108,10 @@ export default async function DetailAspirasiAdminPage({ params }: { params: Prom
               </div>
             </div>
             <div className="panel-body">
-              <StatusForm aspirasi={aspirasi} />
+              <StatusForm
+                key={`${aspirasi.id_aspirasi}:${aspirasi.status}:${aspirasi.feedback ?? ""}`}
+                aspirasi={aspirasi}
+              />
             </div>
           </section>
 

@@ -115,7 +115,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           <DataTable
             rows={data.items}
             getKey={(row) => row.id_aspirasi}
-            minWidth={980}
+            minWidth={680}
             emptyTitle={filterError ? "Filter tidak valid" : "Tidak ada aspirasi"}
             emptyDescription={
               filterError

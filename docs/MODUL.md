@@ -126,3 +126,33 @@ flowchart LR
   E --> D --> C -->|JSON| B
   B -->|router.refresh| A
 ```
+
+---
+
+## Catatan Operasional: Reset Kata Sandi & Revokasi Sesi
+
+Laporin belum punya fitur ganti sandi di aplikasi, jadi reset dilakukan manual di database. Token sesi bersifat stateless (12 jam) dan divalidasi terhadap kolom `session_version`; karena itu setiap reset wajib menaikkan `session_version` agar token lama langsung gugur.
+
+1. Buat hash scrypt baru dari dalam folder aplikasi (jangan simpan kata sandi asli):
+
+```bash
+node --import tsx -e "import('./lib/server/auth.ts').then(m => console.log(m.hashPassword('SandiBaru#1')))"
+```
+
+2. Jalankan SQL dengan hash dari langkah 1:
+
+```sql
+-- Admin
+update admin
+   set password = '<hash_scrypt>',
+       session_version = session_version + 1
+ where username = 'admin';
+
+-- Siswa (contoh NIS 1001)
+update siswa
+   set password = '<hash_scrypt>',
+       session_version = session_version + 1
+ where nis = 1001;
+```
+
+Kenaikan `session_version` membuat semua token lama akun tersebut ditolak pada request berikutnya, meskipun belum kedaluwarsa. Logout biasa juga menaikkan versi ini, sehingga token yang sempat disalin tidak bisa dipakai ulang.
